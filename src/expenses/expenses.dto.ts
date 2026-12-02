@@ -1,0 +1,52 @@
+import {
+  IsEnum,
+  IsInt,
+  IsISO8601,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  Min,
+} from 'class-validator';
+import { SessionPeriod } from '../driving-sessions/driving-sessions.dto';
+import { Type } from 'class-transformer';
+
+const WITH_TIMEZONE = /(Z|[+-]\d{2}:\d{2})$/;
+const TIMEZONE_MESSAGE =
+  'A data deve estar em ISO-8601 com fuso horário (ex.: 2026-10-31T22:30:00.000Z)';
+
+export class ExpensesDto {
+  @IsString()
+  category!: string;
+
+  @IsNumber()
+  amount!: number;
+
+  @IsString()
+  @IsOptional()
+  description!: string;
+
+  @IsISO8601()
+  @Matches(WITH_TIMEZONE, { message: TIMEZONE_MESSAGE })
+  createdAt!: string;
+}
+
+export class ListQueryDto {
+  @IsOptional()
+  @IsEnum(SessionPeriod)
+  period?: SessionPeriod;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page: number = 1;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit: number = 10;
+}
