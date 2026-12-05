@@ -27,7 +27,7 @@ export class DrivingSessionsService {
 
     const where = {
       driverId: userId,
-      ...(period && { startedAt: { gte: getPeriodStart(period) } }),
+      ...(period && { startedAt: getPeriodStart(period) }),
     };
 
     const [data, total] = await this.prisma.$transaction([

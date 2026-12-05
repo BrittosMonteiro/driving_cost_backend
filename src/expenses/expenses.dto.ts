@@ -30,6 +30,9 @@ export class ExpensesDto {
   @IsISO8601()
   @Matches(WITH_TIMEZONE, { message: TIMEZONE_MESSAGE })
   createdAt!: string;
+
+  @IsNumber()
+  installments!: number;
 }
 
 export class ListQueryDto {

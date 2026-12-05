@@ -22,26 +22,25 @@ export class SummaryService {
 
     const WEEKDAY_START = userPreferences?.preferredWeekdayStart || 0;
 
-    const periodStart = getPeriodStart(period); // calculado uma vez só
+    const periodRange = getPeriodStart(period, WEEKDAY_START);
 
     const [sessions, expenses] = await this.prisma.$transaction([
       this.prisma.drivingSession.findMany({
-        where: { driverId: userId, startedAt: { gte: periodStart } },
+        where: { driverId: userId, startedAt: periodRange },
         orderBy: { startedAt: 'desc' },
         omit: { driverId: true, updatedAt: true },
       }),
       this.prisma.expense.findMany({
-        where: { driverId: userId, createdAt: { gte: periodStart } },
+        where: { driverId: userId, createdAt: periodRange },
         orderBy: { createdAt: 'desc' },
         omit: { driverId: true, updatedAt: true },
       }),
     ]);
 
-    console.log(sessions, expenses);
-
     const totalKilometers = Number(calcKilometers(sessions).toFixed(2));
     const totalEarnings = Number(calcEarnings(sessions).toFixed(2));
     const totalExpenses = Number(calcExpenses(expenses).toFixed(2));
+    const chartData = groupSummary(period, expenses, sessions, WEEKDAY_START);
 
     return {
       data: {
@@ -53,7 +52,7 @@ export class SummaryService {
         ),
         totalExpenses: centsToReais(totalExpenses),
         totalProfit: centsToReais(totalEarnings - totalExpenses),
-        chartData: groupSummary(period, expenses, sessions),
+        chartData,
       },
     };
   }

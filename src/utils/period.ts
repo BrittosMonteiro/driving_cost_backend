@@ -26,23 +26,56 @@ type Result = {
   profit?: number;
 };
 
-export function getPeriodStart(
-  period: SessionPeriod,
-  weekStart: number = 0,
-): Date {
+export function getPeriodStart(period: SessionPeriod, weekStart: number = 0) {
   const now = new Date();
+
   switch (period) {
     case SessionPeriod.ALL:
-      return new Date(0);
-    case SessionPeriod.DAY:
-      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    case SessionPeriod.WEEK:
+      return { gte: new Date(0) };
+
+    case SessionPeriod.DAY: {
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const tomorrow = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+      );
+      return {
+        gte: today,
+        lt: tomorrow,
+      };
+    }
+
+    case SessionPeriod.WEEK: {
       const diff = (now.getDay() - weekStart + 7) % 7;
-      return new Date(now.getFullYear(), now.getMonth(), now.getDate() - diff);
+      const start = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() - diff,
+      );
+      const end = new Date(
+        start.getFullYear(),
+        start.getMonth(),
+        start.getDate() + 7,
+      );
+
+      return { gte: start, lt: end };
+    }
+
     case SessionPeriod.MONTH:
-      return new Date(now.getFullYear(), now.getMonth(), 1);
+      return {
+        gte: new Date(now.getFullYear(), now.getMonth(), 1),
+        lt: new Date(now.getFullYear(), now.getMonth() + 1, 1),
+      };
+
     case SessionPeriod.YEAR:
-      return new Date(now.getFullYear(), 0, 1);
+      return {
+        gte: new Date(now.getFullYear(), 0, 1),
+        lt: new Date(now.getFullYear() + 1, 0, 1),
+      };
+
+    default:
+      return { gte: new Date(0) };
   }
 }
 

@@ -6,9 +6,27 @@ import { getPeriodStart } from '../utils/period';
 @Injectable()
 export class ExpensesService {
   constructor(private readonly prisma: PrismaService) {}
-  async createExpenseService(userId: string, dto: ExpensesDto) {
-    const expense = await this.prisma.expense.create({
-      data: { driverId: userId, ...dto },
+
+  async createExpenseService(driverId: string, dto: ExpensesDto) {
+    const { installments = 1, ...data } = dto;
+
+    const date = new Date(data.createdAt);
+
+    const installmentsList = Array.from({ length: installments }, (_, i) => ({
+      ...data,
+      driverId,
+      amount: data.amount / installments,
+      installments,
+      currentInstallment: i + 1,
+      createdAt: new Date(
+        date.getFullYear(),
+        date.getMonth() + i,
+        date.getDate(),
+      ),
+    }));
+
+    const expense = await this.prisma.expense.createManyAndReturn({
+      data: installmentsList,
     });
 
     if (!expense) {
@@ -23,7 +41,7 @@ export class ExpensesService {
 
     const where = {
       driverId: userId,
-      ...(period && { createdAt: { gte: getPeriodStart(period) } }),
+      ...(period && { createdAt: getPeriodStart(period) }),
     };
 
     const [data, total] = await this.prisma.$transaction([
