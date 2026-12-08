@@ -9,7 +9,6 @@ export class ExpensesService {
 
   async createExpenseService(driverId: string, dto: ExpensesDto) {
     const { installments = 1, ...data } = dto;
-
     const date = new Date(data.createdAt);
 
     const installmentsList = Array.from({ length: installments }, (_, i) => ({
@@ -37,11 +36,11 @@ export class ExpensesService {
   }
 
   async getExpensesListService(userId: string, query: ListQueryDto) {
-    const { page, limit, period } = query;
+    const { page, limit, period, selectedDate } = query;
 
     const where = {
       driverId: userId,
-      ...(period && { createdAt: getPeriodStart(period) }),
+      ...(period && { createdAt: getPeriodStart(period, selectedDate) }),
     };
 
     const [data, total] = await this.prisma.$transaction([

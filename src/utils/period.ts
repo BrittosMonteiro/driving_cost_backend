@@ -26,8 +26,13 @@ type Result = {
   profit?: number;
 };
 
-export function getPeriodStart(period: SessionPeriod, weekStart: number = 0) {
-  const now = new Date();
+export function getPeriodStart(
+  period: SessionPeriod,
+  date: string,
+  weekStart: number = 0,
+) {
+  const [y, m, d] = date.split('-').map(Number);
+  const now = new Date(y, m - 1, d);
 
   switch (period) {
     case SessionPeriod.ALL:
@@ -131,15 +136,20 @@ function groupSummaryByMonth(
   expenses: ExpenseTypeResponse[],
   earnings: DrivingSessionTypeResponse[],
 ) {
-  const result: Result[] = [];
+  const now = new Date();
+  const last_date = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const last_day = last_date.getDate();
 
-  for (let month of MONTH) {
-    result.push({ label: month, earnings: 0, expense: 0, profit: 0 });
-  }
+  const result: Result[] = Array.from({ length: last_day }, (_, index) => ({
+    label: (index + 1).toString(),
+    earnings: 0,
+    expense: 0,
+    profit: 0,
+  }));
 
   for (const item of expenses) {
-    const key = MONTH[new Date(item.createdAt).getMonth()];
-    const existing = result.find((p) => p.label === key);
+    const key = new Date(item.createdAt).getDate();
+    const existing = result.find((p) => p.label === key.toString());
 
     if (existing) {
       existing.expense += Number(Number(item.amount / 100).toFixed(2));
@@ -147,8 +157,8 @@ function groupSummaryByMonth(
   }
 
   for (const item of earnings) {
-    const key = MONTH[new Date(item.startedAt).getMonth()];
-    const existing = result.find((p) => p.label === key);
+    const key = new Date(item.startedAt).getDate();
+    const existing = result.find((p) => p.label === key.toString());
 
     if (existing) {
       existing.earnings += Number(Number(item.total / 100).toFixed(2));

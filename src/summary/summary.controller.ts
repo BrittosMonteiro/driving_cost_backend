@@ -12,8 +12,9 @@ export class SummaryController {
   @Get()
   async getSummaryData(
     @CurrentUser() user: { id: string },
-    @Query() { period }: { period: SessionPeriod },
+    @Query()
+    { period, date }: { period: SessionPeriod; date: string },
   ) {
-    return await this.summaryService.getSummary(user.id, period);
+    return await this.summaryService.getSummary(user.id, period, date);
   }
 }

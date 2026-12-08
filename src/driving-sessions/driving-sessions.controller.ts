@@ -48,9 +48,10 @@ export class DrivingSessionsController {
   @Get()
   async getSessionsList(
     @CurrentUser() user: { id: string },
-    @Query() { limit, page, period }: ListSessionsQueryDto,
+    @Query() { selectedDate, limit, page, period }: ListSessionsQueryDto,
   ) {
     return this.drivingSessionsService.getSessionsList(user.id, {
+      selectedDate,
       period,
       page,
       limit,

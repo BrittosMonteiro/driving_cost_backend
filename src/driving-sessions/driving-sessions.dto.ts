@@ -4,6 +4,7 @@ import {
   IsInt,
   IsISO8601,
   IsOptional,
+  IsString,
   Matches,
   Max,
   Min,
@@ -59,4 +60,7 @@ export class ListSessionsQueryDto {
   @Min(1)
   @Max(100)
   limit: number = 10;
+
+  @IsString()
+  selectedDate!: string;
 }

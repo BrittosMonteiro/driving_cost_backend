@@ -23,11 +23,11 @@ export class DrivingSessionsService {
   }
 
   async getSessionsList(userId: string, query: ListSessionsQueryDto) {
-    const { page, limit, period } = query;
+    const { page, limit, period, selectedDate } = query;
 
     const where = {
       driverId: userId,
-      ...(period && { startedAt: getPeriodStart(period) }),
+      ...(period && { startedAt: getPeriodStart(period, selectedDate) }),
     };
 
     const [data, total] = await this.prisma.$transaction([

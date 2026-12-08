@@ -27,9 +27,10 @@ export class ExpensesController {
   @Get()
   async getExpensesList(
     @CurrentUser() user: { id: string },
-    @Query() { limit, page, period }: ListQueryDto,
+    @Query() { selectedDate, limit, page, period }: ListQueryDto,
   ) {
     return await this.expensesService.getExpensesListService(user.id, {
+      selectedDate,
       limit,
       page,
       period,
