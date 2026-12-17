@@ -14,7 +14,11 @@ import {
 export class SummaryService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getSummary(userId: string, period: SessionPeriod, date: string) {
+  async getSummary(
+    userId: string,
+    period: SessionPeriod,
+    selectedDate: string,
+  ) {
     const userPreferences = await this.prisma.driver.findUnique({
       where: { id: userId },
       select: { preferredWeekdayStart: true },
@@ -22,7 +26,7 @@ export class SummaryService {
 
     const WEEKDAY_START = userPreferences?.preferredWeekdayStart || 0;
 
-    const periodRange = getPeriodStart(period, date, WEEKDAY_START);
+    const periodRange = getPeriodStart(period, selectedDate, WEEKDAY_START);
 
     const [sessions, expenses] = await this.prisma.$transaction([
       this.prisma.drivingSession.findMany({
@@ -40,7 +44,13 @@ export class SummaryService {
     const totalKilometers = Number(calcKilometers(sessions).toFixed(2));
     const totalEarnings = Number(calcEarnings(sessions).toFixed(2));
     const totalExpenses = Number(calcExpenses(expenses).toFixed(2));
-    const chartData = groupSummary(period, expenses, sessions, WEEKDAY_START);
+    const chartData = groupSummary(
+      period,
+      expenses,
+      sessions,
+      WEEKDAY_START,
+      selectedDate,
+    );
 
     return {
       data: {

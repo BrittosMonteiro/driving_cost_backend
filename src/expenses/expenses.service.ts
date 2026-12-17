@@ -38,9 +38,18 @@ export class ExpensesService {
   async getExpensesListService(userId: string, query: ListQueryDto) {
     const { page, limit, period, selectedDate } = query;
 
+    const userPreferences = await this.prisma.driver.findUnique({
+      where: { id: userId },
+      select: { preferredWeekdayStart: true },
+    });
+
+    const WEEKDAY_START = userPreferences?.preferredWeekdayStart || 0;
+
     const where = {
       driverId: userId,
-      ...(period && { createdAt: getPeriodStart(period, selectedDate) }),
+      ...(period && {
+        createdAt: getPeriodStart(period, selectedDate, WEEKDAY_START),
+      }),
     };
 
     const [data, total] = await this.prisma.$transaction([

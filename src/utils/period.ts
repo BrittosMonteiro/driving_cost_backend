@@ -28,10 +28,10 @@ type Result = {
 
 export function getPeriodStart(
   period: SessionPeriod,
-  date: string,
+  selectedDate: string,
   weekStart: number = 0,
 ) {
-  const [y, m, d] = date.split('-').map(Number);
+  const [y, m, d] = selectedDate.split('-').map(Number);
   const now = new Date(y, m - 1, d);
 
   switch (period) {
@@ -89,12 +89,13 @@ export function groupSummary(
   expenses: ExpenseTypeResponse[],
   earnings: DrivingSessionTypeResponse[],
   weekStart: number = 0,
+  selectedDate: string,
 ) {
   switch (period) {
     case SessionPeriod.ALL:
       return groupSummaryByAllTime(expenses, earnings);
     case SessionPeriod.DAY:
-      return groupSummaryByDay(expenses, earnings);
+      return groupSummaryByDay(expenses, earnings, selectedDate);
     case SessionPeriod.WEEK:
       return groupSummaryByWeek(expenses, earnings, weekStart);
     case SessionPeriod.MONTH:
@@ -213,16 +214,18 @@ function groupSummaryByWeek(
 function groupSummaryByDay(
   expenses: ExpenseTypeResponse[],
   earnings: DrivingSessionTypeResponse[],
+  selectedDate: string,
 ) {
   const result: Result[] = [];
 
-  const today = new Date().getDate();
+  const [y, m, d] = selectedDate.split('-').map(Number);
+
   const totalEarnings = earnings
-    .filter((e) => new Date(e.startedAt).getDate() === today)
+    .filter((e) => new Date(e.startedAt).getDate() === d)
     .reduce((acc, item) => acc + Number((item.total / 100).toFixed(2)), 0);
 
   const totalExpenses = expenses
-    .filter((e) => new Date(e.createdAt).getDate() === today)
+    .filter((e) => new Date(e.createdAt).getDate() === d)
     .reduce((acc, item) => acc + Number((item.amount / 100).toFixed(2)), 0);
 
   const totalProfit = Number((totalEarnings - totalExpenses).toFixed(2));
