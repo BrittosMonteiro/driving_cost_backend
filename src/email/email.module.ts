@@ -1,22 +1,22 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { EmailSender } from './email-sender';
 import { ConsoleEmailSender } from './console-email-sender';
+import { DisabledEmailSender } from './disabled-email-sender';
 
 @Module({
   providers: [
     {
       provide: EmailSender,
       useFactory: (): EmailSender => {
-        // Trava de segurança: nunca imprimir códigos de recuperação em produção.
         if (process.env.NODE_ENV === 'production') {
-          throw new Error(
-            'Configure um EmailSender real (Resend, Brevo, SES...) antes de ir para produção.',
+          Logger.warn(
+            'Nenhum provedor de e-mail configurado: envios desativados em produção.',
+            'EmailModule',
           );
+          return new DisabledEmailSender();
         }
         return new ConsoleEmailSender();
       },
-      // Quando tiver provedor: crie ResendEmailSender implements EmailSender
-      // e troque o retorno acima por ele (ex.: new ResendEmailSender(apiKey)).
     },
   ],
   exports: [EmailSender],
