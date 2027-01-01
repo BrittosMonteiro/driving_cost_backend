@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { ExpensesDto, ListQueryDto } from './expenses.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { splitCents } from '../utils/currency';
@@ -9,13 +9,14 @@ export class ExpensesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async createExpenseService(driverId: string, dto: ExpensesDto) {
-    const { installments = 1, ...data } = dto;
+    const { installments, ...data } = dto;
     const date = new Date(data.createdAt);
 
     const amounts = splitCents(data.amount, installments);
 
     const installmentsList = amounts.map((amount, i) => ({
       ...data,
+      description: data.description ?? '',
       driverId,
       amount,
       installments,
@@ -26,10 +27,6 @@ export class ExpensesService {
     const expense = await this.prisma.expense.createManyAndReturn({
       data: installmentsList,
     });
-
-    if (!expense) {
-      throw new BadRequestException('Could not create expense');
-    }
 
     return { data: expense, message: 'Expense created successfully' };
   }
@@ -79,6 +76,8 @@ export class ExpensesService {
       omit: { driverId: true },
     });
 
+    if (!expense) throw new NotFoundException('Despesa não encontrada');
+
     return { data: expense };
   }
 
@@ -86,10 +85,6 @@ export class ExpensesService {
     const expense = await this.prisma.expense.delete({
       where: { id: expenseId, AND: { driverId: userId } },
     });
-
-    if (!expense) {
-      throw new BadRequestException('Could not delete expense');
-    }
 
     return { data: expense, message: 'Expense deleted successfully' };
   }

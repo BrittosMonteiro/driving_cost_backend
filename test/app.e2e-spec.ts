@@ -1,29 +1,313 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { JwtService } from '@nestjs/jwt';
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import { AppModule } from '../src/app.module';
+import { configureApp } from '../src/configure-app';
+import { EmailMessage, EmailSender } from '../src/email/email-sender';
+import { PrismaService } from '../src/prisma/prisma.service';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+const PASSWORD = 'senha-original';
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+describe('API (e2e)', () => {
+  let app: NestExpressApplication;
+  let prisma: PrismaService;
+  const sent: EmailMessage[] = [];
+  const emailSender = {
+    available: true,
+    send: (message: EmailMessage) => {
+      sent.push(message);
+      return Promise.resolve();
+    },
+  };
 
-    app = moduleFixture.createNestApplication();
+  beforeAll(async () => {
+    const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(EmailSender)
+      .useValue(emailSender)
+      .compile();
+
+    app = module.createNestApplication<NestExpressApplication>();
+    configureApp(app);
     await app.init();
+    prisma = app.get(PrismaService);
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  beforeEach(() => {
+    emailSender.available = true;
+    sent.length = 0;
   });
 
-  afterEach(async () => {
+  afterAll(async () => {
+    await prisma.driver.deleteMany({
+      where: { email: { endsWith: '@e2e.test' } },
+    });
     await app.close();
+  });
+
+  // Cada chamada usa um IP próprio, para um teste não gastar o limite de outro.
+  let lastIp = 0;
+  const newIp = () => `10.0.${lastIp >> 8}.${lastIp++ & 255}`;
+
+  const post = (path: string, body: object, ip = newIp()) =>
+    request(app.getHttpServer())
+      .post(path)
+      .set('CF-Connecting-IP', ip)
+      .send(body);
+
+  const cookieOf = (response: request.Response) =>
+    response.headers['set-cookie'][0].split(';')[0];
+
+  const get = (path: string, cookie: string) =>
+    request(app.getHttpServer()).get(path).set('Cookie', cookie);
+
+  async function createAccount() {
+    const email = `${randomUUID()}@e2e.test`;
+    const response = await post('/account', {
+      name: 'Ana',
+      surname: 'Silva',
+      email,
+      password: PASSWORD,
+    }).expect(201);
+    return { email, cookie: cookieOf(response) };
+  }
+
+  const requestCode = async (email: string) => {
+    await post('/recover-password/request', { email }).expect(201);
+    return /\d{6}/.exec(sent[sent.length - 1].text)![0];
+  };
+  const wrong = (code: string) => (code === '000000' ? '000001' : '000000');
+  const confirm = (email: string, code: string) =>
+    post('/recover-password/set-new-password', {
+      email,
+      code,
+      newPassword: 'senha-nova-123',
+    });
+
+  describe('sessão', () => {
+    it('trocar a senha derruba os outros dispositivos e mantém o atual', async () => {
+      const { email, cookie } = await createAccount();
+      const other = cookieOf(
+        await post('/auth', { email, password: PASSWORD }).expect(201),
+      );
+
+      const changed = await request(app.getHttpServer())
+        .patch('/account/password')
+        .set('Cookie', cookie)
+        .send({ currentPassword: PASSWORD, newPassword: 'senha-nova-123' })
+        .expect(200);
+      expect(changed.body).not.toHaveProperty('password');
+      expect(changed.body).not.toHaveProperty('tokenVersion');
+
+      await get('/account/me', other).expect(401);
+      await get('/account/me', cookieOf(changed)).expect(200);
+    });
+
+    it('aceita tokens antigos, sem versão, até a senha mudar', async () => {
+      const { email } = await createAccount();
+      const driver = await prisma.driver.findUniqueOrThrow({
+        where: { email },
+      });
+      const token = await app
+        .get(JwtService, { strict: false })
+        .signAsync({ sub: driver.id, email });
+      const cookie = `access_token=${token}`;
+
+      await get('/account/me', cookie).expect(200);
+      await prisma.driver.update({
+        where: { email },
+        data: { tokenVersion: 1 },
+      });
+      await get('/account/me', cookie).expect(401);
+    });
+
+    it('limita tentativas de login por conta', async () => {
+      const ip = newIp();
+      const body = { email: 'ninguem@e2e.test', password: 'errada' };
+      for (let i = 0; i < 10; i++) await post('/auth', body, ip).expect(401);
+
+      await post('/auth', body, ip).expect(429);
+      await post('/auth', { ...body, email: 'outro@e2e.test' }, ip).expect(401);
+    });
+  });
+
+  it('limita um IP que tenta muitas contas e ignora X-Forwarded-For', async () => {
+    const ip = newIp();
+    const login = (i: number) =>
+      post(
+        '/auth',
+        { email: `conta${i}@e2e.test`, password: 'errada' },
+        ip,
+      ).set('X-Forwarded-For', newIp());
+    for (let i = 0; i < 60; i++) await login(i).expect(401);
+
+    await login(60).expect(429);
+  });
+
+  describe('recuperação de senha', () => {
+    it('redefine a senha, derruba as sessões e consome o código', async () => {
+      const { email, cookie } = await createAccount();
+      const code = await requestCode(email);
+
+      await confirm(email, code).expect(201);
+      await get('/account/me', cookie).expect(401);
+      await post('/auth', { email, password: 'senha-nova-123' }).expect(201);
+      await confirm(email, code).expect(400);
+    });
+
+    it('responde igual para conta inexistente', async () => {
+      const { email } = await createAccount();
+      const known = await post('/recover-password/request', { email });
+      const unknown = await post('/recover-password/request', {
+        email: 'ninguem@e2e.test',
+      });
+
+      expect(unknown.status).toBe(known.status);
+      expect(unknown.body).toEqual(known.body);
+      expect(sent).toHaveLength(1);
+    });
+
+    it('não grava código quando o envio está indisponível', async () => {
+      const { email } = await createAccount();
+      emailSender.available = false;
+
+      await post('/recover-password/request', { email }).expect(503);
+      await post('/recover-password/request', {
+        email: 'ninguem@e2e.test',
+      }).expect(503);
+      expect(
+        await prisma.passwordReset.count({ where: { driver: { email } } }),
+      ).toBe(0);
+    });
+
+    it('conta tentativas simultâneas e bloqueia o código após 5', async () => {
+      const { email } = await createAccount();
+      const code = await requestCode(email);
+
+      await Promise.all(
+        Array.from({ length: 12 }, () =>
+          confirm(email, wrong(code)).expect(400),
+        ),
+      );
+
+      const reset = await prisma.passwordReset.findFirstOrThrow({
+        where: { driver: { email } },
+      });
+      expect(reset.attempts).toBe(5);
+      await confirm(email, code).expect(400);
+    });
+
+    it('grava no máximo 10 códigos por dia, mesmo em paralelo', async () => {
+      const { email } = await createAccount();
+      await Promise.all(
+        Array.from({ length: 14 }, () =>
+          post('/recover-password/request', { email }).expect(201),
+        ),
+      );
+
+      expect(
+        await prisma.passwordReset.count({ where: { driver: { email } } }),
+      ).toBe(10);
+      expect(sent).toHaveLength(10);
+    });
+  });
+
+  describe('despesas, corridas e resumo', () => {
+    const expense = {
+      category: 'FUEL',
+      amount: 10000,
+      createdAt: '2026-01-31T15:00:00.000Z',
+      installments: 3,
+    };
+    const ride = {
+      initialOdometer: 100,
+      finalOdometer: 150,
+      startedAt: '2026-01-31T15:00:00.000Z',
+      finishedAt: '2026-01-31T16:00:00.000Z',
+      total: 5000,
+    };
+
+    it('parcela sem descrição e soma no resumo do mês certo', async () => {
+      const { cookie } = await createAccount();
+      const created = await post('/expenses', expense)
+        .set('Cookie', cookie)
+        .expect(201);
+      const { data } = created.body as {
+        data: { amount: number; description: string }[];
+      };
+      expect(data.map((item) => item.amount)).toEqual([3334, 3333, 3333]);
+      expect(data[0].description).toBe('');
+
+      await post('/driving-sessions', ride).set('Cookie', cookie).expect(201);
+      const summary = await get(
+        '/summary?period=month&date=2026-1-5',
+        cookie,
+      ).expect(200);
+      expect(summary.body).toMatchObject({
+        data: { totalEarnings: 50, totalExpenses: 33.34, totalKilometers: 50 },
+      });
+    });
+
+    it.each([
+      ['/expenses', { ...expense, installments: 0 }],
+      ['/expenses', { ...expense, installments: 25 }],
+      ['/expenses', { ...expense, amount: 10.5 }],
+      ['/driving-sessions', { ...ride, finalOdometer: 99 }],
+      ['/driving-sessions', { ...ride, finishedAt: '2026-01-31T14:00:00Z' }],
+    ])('POST %s recusa dados inválidos (%#)', async (path, body) => {
+      const { cookie } = await createAccount();
+      await post(path, body).set('Cookie', cookie).expect(400);
+    });
+
+    it.each([
+      '/summary',
+      '/summary?period=month&date=abc',
+      '/summary?period=decada&date=2026-1-5',
+      '/expenses?period=week&selectedDate=2026-2-30',
+      '/driving-sessions?period=week',
+    ])('GET %s responde 400', async (path) => {
+      const { cookie } = await createAccount();
+      await get(path, cookie).expect(400);
+    });
+
+    it('recusa início de semana fora de 0 a 6', async () => {
+      const { email, cookie } = await createAccount();
+      await request(app.getHttpServer())
+        .patch('/account/data')
+        .set('Cookie', cookie)
+        .send({
+          name: 'Ana',
+          surname: 'Silva',
+          email,
+          preferredWeekdayStart: 7,
+        })
+        .expect(400);
+    });
+
+    it.each(['expenses', 'driving-sessions'])(
+      '/%s responde 404 para registro inexistente ou de outra conta',
+      async (path) => {
+        const owner = await createAccount();
+        const other = await createAccount();
+        const created = await post(
+          `/${path}`,
+          path === 'expenses' ? expense : ride,
+        ).set('Cookie', owner.cookie);
+        const { data } = created.body as {
+          data: { id: string } | { id: string }[];
+        };
+        const { id } = Array.isArray(data) ? data[0] : data;
+        const remove = (target: string, cookie: string) =>
+          request(app.getHttpServer())
+            .delete(`/${path}/${target}`)
+            .set('Cookie', cookie);
+
+        await get(`/${path}/byId/${id}`, other.cookie).expect(404);
+        await remove(id, other.cookie).expect(404);
+        await remove(randomUUID(), owner.cookie).expect(404);
+        await remove(id, owner.cookie).expect(200);
+      },
+    );
   });
 });

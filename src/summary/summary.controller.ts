@@ -2,7 +2,7 @@ import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { SummaryService } from './summary.service';
-import { SessionPeriod } from '../driving-sessions/driving-sessions.dto';
+import { SummaryQueryDto } from './summary.dto';
 
 @Controller('summary')
 export class SummaryController {
@@ -12,8 +12,7 @@ export class SummaryController {
   @Get()
   async getSummaryData(
     @CurrentUser() user: { id: string },
-    @Query()
-    { period, date }: { period: SessionPeriod; date: string },
+    @Query() { period, date }: SummaryQueryDto,
   ) {
     return await this.summaryService.getSummary(user.id, period, date);
   }

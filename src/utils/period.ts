@@ -2,21 +2,6 @@ import { SessionPeriod } from '../driving-sessions/driving-sessions.dto';
 import { DrivingSessionTypeResponse } from '../driving-sessions/driving-sessions.types';
 import { ExpenseTypeResponse } from '../expenses/expenses.types';
 
-const MONTH = [
-  'jan',
-  'fev',
-  'mar',
-  'abr',
-  'mai',
-  'jun',
-  'jul',
-  'ago',
-  'set',
-  'out',
-  'nov',
-  'dez',
-];
-
 const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 
 type Result = {
@@ -176,11 +161,8 @@ function groupSummaryByMonth(
     }
   }
 
-  for (const item in result) {
-    result[item] = {
-      ...result[item],
-      profit: Number((result[item].earnings - result[item].expense).toFixed(2)),
-    };
+  for (const item of result) {
+    item.profit = Number((item.earnings - item.expense).toFixed(2));
   }
 
   return result;
@@ -228,7 +210,7 @@ function groupSummaryByDay(
 ) {
   const result: Result[] = [];
 
-  const [y, m, d] = selectedDate.split('-').map(Number);
+  const d = Number(selectedDate.split('-')[2]);
 
   const totalEarnings = earnings
     .filter((e) => new Date(e.startedAt).getDate() === d)

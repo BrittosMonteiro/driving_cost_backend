@@ -3,6 +3,8 @@ import { EmailSender } from './email-sender';
 
 @Injectable()
 export class DisabledEmailSender implements EmailSender {
+  readonly available = false;
+
   send(): Promise<void> {
     return Promise.reject(
       new ServiceUnavailableException(

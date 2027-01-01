@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AccountModule } from './account/account.module';
@@ -6,14 +7,11 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import { DrivingSessionsModule } from './driving-sessions/driving-sessions.module';
-import { ExpensesController } from './expenses/expenses.controller';
-import { ExpensesService } from './expenses/expenses.service';
 import { ExpensesModule } from './expenses/expenses.module';
-import { SummaryController } from './summary/summary.controller';
-import { SummaryService } from './summary/summary.service';
 import { SummaryModule } from './summary/summary.module';
 import { RecoverPasswordModule } from './recover-password/recover-password.module';
 import { EmailModule } from './email/email.module';
+import { PrismaExceptionFilter } from './common/prisma-exception.filter';
 
 @Module({
   imports: [
@@ -27,7 +25,10 @@ import { EmailModule } from './email/email.module';
     RecoverPasswordModule,
     EmailModule,
   ],
-  controllers: [AppController, ExpensesController, SummaryController],
-  providers: [AppService, ExpensesService, SummaryService],
+  controllers: [AppController],
+  providers: [
+    AppService,
+    { provide: APP_FILTER, useClass: PrismaExceptionFilter },
+  ],
 })
 export class AppModule {}
