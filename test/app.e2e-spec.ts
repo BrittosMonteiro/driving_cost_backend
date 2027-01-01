@@ -571,4 +571,35 @@ describe('API (e2e)', () => {
       expect(await list(owner.cookie)).toHaveLength(1);
     });
   });
+
+  describe('catálogo de veículos', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('lista as marcas para quem está logado', async () => {
+      const { cookie } = await createAccount();
+      const fetchMock = jest
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValue(
+          new Response(JSON.stringify([{ code: '21', name: 'Fiat' }])),
+        );
+
+      const response = await get('/vehicle-catalog/cars/brands', cookie).expect(
+        200,
+      );
+      expect(response.body).toEqual({ data: [{ code: '21', name: 'Fiat' }] });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      await get('/vehicle-catalog/cars/brands', '').expect(401);
+    });
+
+    it.each([
+      ['/vehicle-catalog/boats/brands', 400],
+      ['/vehicle-catalog/cars/brands/abc/models', 400],
+      ['/vehicle-catalog/cars/brands/1/models/..%2F2/years', 400],
+      ['/vehicle-catalog/motorcycles/brands', 503],
+    ])('GET %s responde %i', async (path, status) => {
+      const { cookie } = await createAccount();
+      jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('sem rede'));
+      await get(path, cookie).expect(status);
+    });
+  });
 });
