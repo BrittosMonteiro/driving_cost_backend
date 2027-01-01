@@ -66,6 +66,23 @@ export class DrivingSessionsService {
     return { data: session };
   }
 
+  async updateSession(
+    userId: string,
+    sessionId: string,
+    dto: DrivingSessionDto,
+  ) {
+    const { initialOdometer, finalOdometer, startedAt, finishedAt, total } =
+      dto;
+
+    const session = await this.prisma.drivingSession.update({
+      where: { id: sessionId, AND: { driverId: userId } },
+      data: { initialOdometer, finalOdometer, startedAt, finishedAt, total },
+      omit: { driverId: true },
+    });
+
+    return { data: session, message: 'Session updated successfully' };
+  }
+
   async deleteSession(userId: string, sessionId: string) {
     const session = await this.prisma.drivingSession.delete({
       where: { id: sessionId, AND: { driverId: userId } },

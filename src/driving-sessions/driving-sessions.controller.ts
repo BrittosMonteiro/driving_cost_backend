@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -65,6 +66,16 @@ export class DrivingSessionsController {
     @Param('id') sessionId: string,
   ) {
     return this.drivingSessionsService.getSessionById(user.id, sessionId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id')
+  async update(
+    @CurrentUser() user: { id: string },
+    @Param('id') sessionId: string,
+    @Body() dto: DrivingSessionDto,
+  ) {
+    return this.drivingSessionsService.updateSession(user.id, sessionId, dto);
   }
 
   @UseGuards(JwtAuthGuard)

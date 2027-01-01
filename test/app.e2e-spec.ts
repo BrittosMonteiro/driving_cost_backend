@@ -334,6 +334,69 @@ describe('API (e2e)', () => {
       });
     });
 
+    describe('edição de sessão', () => {
+      const changes = {
+        initialOdometer: 200,
+        finalOdometer: 300,
+        startedAt: '2026-02-10T17:30:00.000Z',
+        finishedAt: '2026-02-10T20:45:00.000Z',
+        total: 25000,
+      };
+      const patch = (id: string, cookie: string, body: object) =>
+        request(app.getHttpServer())
+          .patch(`/driving-sessions/${id}`)
+          .set('Cookie', cookie)
+          .send(body);
+
+      async function createRide() {
+        const { cookie } = await createAccount();
+        const created = await post('/driving-sessions', ride)
+          .set('Cookie', cookie)
+          .expect(201);
+        const { data } = created.body as { data: { id: string } };
+        return { cookie, id: data.id };
+      }
+
+      it('altera a sessão e reflete no resumo', async () => {
+        const { cookie, id } = await createRide();
+        const updated = await patch(id, cookie, {
+          ...changes,
+          driverId: randomUUID(),
+        }).expect(200);
+        expect(updated.body).toMatchObject({ data: { id, ...changes } });
+
+        const summary = (month: number) =>
+          get(`/summary?period=month&date=2026-${month}-5`, cookie).expect(200);
+        expect((await summary(1)).body).toMatchObject({
+          data: { sessionsTotal: 0 },
+        });
+        expect((await summary(2)).body).toMatchObject({
+          data: { totalEarnings: 250, totalKilometers: 100 },
+        });
+      });
+
+      it('recusa dados inválidos, outra conta e falta de login', async () => {
+        const { cookie, id } = await createRide();
+        const other = await createAccount();
+
+        for (const invalid of [
+          { finalOdometer: 199 },
+          { finishedAt: '2026-02-10T17:00:00.000Z' },
+          { startedAt: '2026-02-10T17:30' },
+          { total: -1 },
+          { total: undefined },
+        ]) {
+          await patch(id, cookie, { ...changes, ...invalid }).expect(400);
+        }
+        await patch(id, other.cookie, changes).expect(404);
+        await patch(randomUUID(), cookie, changes).expect(404);
+        await patch(id, '', changes).expect(401);
+
+        const kept = await get(`/driving-sessions/byId/${id}`, cookie);
+        expect(kept.body).toMatchObject({ data: ride });
+      });
+    });
+
     it.each([
       ['/expenses', { ...expense, installments: 0 }],
       ['/expenses', { ...expense, installments: 25 }],
