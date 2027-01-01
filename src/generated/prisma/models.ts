@@ -11,5 +11,6 @@
 export type * from './models/Driver.js'
 export type * from './models/DrivingSession.js'
 export type * from './models/Expense.js'
+export type * from './models/Vehicle.js'
 export type * from './models/PasswordReset.js'
 export type * from './commonInputTypes.js'

@@ -290,6 +290,7 @@ export type DriverWhereInput = {
   tokenVersion?: Prisma.IntFilter<"Driver"> | number
   drivingSessions?: Prisma.DrivingSessionListRelationFilter
   expenses?: Prisma.ExpenseListRelationFilter
+  vehicles?: Prisma.VehicleListRelationFilter
   passwordResets?: Prisma.PasswordResetListRelationFilter
 }
 
@@ -308,6 +309,7 @@ export type DriverOrderByWithRelationInput = {
   tokenVersion?: Prisma.SortOrder
   drivingSessions?: Prisma.DrivingSessionOrderByRelationAggregateInput
   expenses?: Prisma.ExpenseOrderByRelationAggregateInput
+  vehicles?: Prisma.VehicleOrderByRelationAggregateInput
   passwordResets?: Prisma.PasswordResetOrderByRelationAggregateInput
 }
 
@@ -329,6 +331,7 @@ export type DriverWhereUniqueInput = Prisma.AtLeast<{
   tokenVersion?: Prisma.IntFilter<"Driver"> | number
   drivingSessions?: Prisma.DrivingSessionListRelationFilter
   expenses?: Prisma.ExpenseListRelationFilter
+  vehicles?: Prisma.VehicleListRelationFilter
   passwordResets?: Prisma.PasswordResetListRelationFilter
 }, "id" | "email">
 
@@ -385,6 +388,7 @@ export type DriverCreateInput = {
   tokenVersion?: number
   drivingSessions?: Prisma.DrivingSessionCreateNestedManyWithoutDriverInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutDriverInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutDriverInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutDriverInput
 }
 
@@ -403,6 +407,7 @@ export type DriverUncheckedCreateInput = {
   tokenVersion?: number
   drivingSessions?: Prisma.DrivingSessionUncheckedCreateNestedManyWithoutDriverInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutDriverInput
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutDriverInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutDriverInput
 }
 
@@ -421,6 +426,7 @@ export type DriverUpdateInput = {
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   drivingSessions?: Prisma.DrivingSessionUpdateManyWithoutDriverNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutDriverNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutDriverNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutDriverNestedInput
 }
 
@@ -439,6 +445,7 @@ export type DriverUncheckedUpdateInput = {
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   drivingSessions?: Prisma.DrivingSessionUncheckedUpdateManyWithoutDriverNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutDriverNestedInput
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutDriverNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutDriverNestedInput
 }
 
@@ -605,6 +612,20 @@ export type DriverUpdateOneRequiredWithoutExpensesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DriverUpdateToOneWithWhereWithoutExpensesInput, Prisma.DriverUpdateWithoutExpensesInput>, Prisma.DriverUncheckedUpdateWithoutExpensesInput>
 }
 
+export type DriverCreateNestedOneWithoutVehiclesInput = {
+  create?: Prisma.XOR<Prisma.DriverCreateWithoutVehiclesInput, Prisma.DriverUncheckedCreateWithoutVehiclesInput>
+  connectOrCreate?: Prisma.DriverCreateOrConnectWithoutVehiclesInput
+  connect?: Prisma.DriverWhereUniqueInput
+}
+
+export type DriverUpdateOneRequiredWithoutVehiclesNestedInput = {
+  create?: Prisma.XOR<Prisma.DriverCreateWithoutVehiclesInput, Prisma.DriverUncheckedCreateWithoutVehiclesInput>
+  connectOrCreate?: Prisma.DriverCreateOrConnectWithoutVehiclesInput
+  upsert?: Prisma.DriverUpsertWithoutVehiclesInput
+  connect?: Prisma.DriverWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DriverUpdateToOneWithWhereWithoutVehiclesInput, Prisma.DriverUpdateWithoutVehiclesInput>, Prisma.DriverUncheckedUpdateWithoutVehiclesInput>
+}
+
 export type DriverCreateNestedOneWithoutPasswordResetsInput = {
   create?: Prisma.XOR<Prisma.DriverCreateWithoutPasswordResetsInput, Prisma.DriverUncheckedCreateWithoutPasswordResetsInput>
   connectOrCreate?: Prisma.DriverCreateOrConnectWithoutPasswordResetsInput
@@ -633,6 +654,7 @@ export type DriverCreateWithoutDrivingSessionsInput = {
   workingDaysPerWeek?: number | null
   tokenVersion?: number
   expenses?: Prisma.ExpenseCreateNestedManyWithoutDriverInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutDriverInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutDriverInput
 }
 
@@ -650,6 +672,7 @@ export type DriverUncheckedCreateWithoutDrivingSessionsInput = {
   workingDaysPerWeek?: number | null
   tokenVersion?: number
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutDriverInput
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutDriverInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutDriverInput
 }
 
@@ -683,6 +706,7 @@ export type DriverUpdateWithoutDrivingSessionsInput = {
   workingDaysPerWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   expenses?: Prisma.ExpenseUpdateManyWithoutDriverNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutDriverNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutDriverNestedInput
 }
 
@@ -700,6 +724,7 @@ export type DriverUncheckedUpdateWithoutDrivingSessionsInput = {
   workingDaysPerWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutDriverNestedInput
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutDriverNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutDriverNestedInput
 }
 
@@ -717,6 +742,7 @@ export type DriverCreateWithoutExpensesInput = {
   workingDaysPerWeek?: number | null
   tokenVersion?: number
   drivingSessions?: Prisma.DrivingSessionCreateNestedManyWithoutDriverInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutDriverInput
   passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutDriverInput
 }
 
@@ -734,6 +760,7 @@ export type DriverUncheckedCreateWithoutExpensesInput = {
   workingDaysPerWeek?: number | null
   tokenVersion?: number
   drivingSessions?: Prisma.DrivingSessionUncheckedCreateNestedManyWithoutDriverInput
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutDriverInput
   passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutDriverInput
 }
 
@@ -767,6 +794,7 @@ export type DriverUpdateWithoutExpensesInput = {
   workingDaysPerWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   drivingSessions?: Prisma.DrivingSessionUpdateManyWithoutDriverNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutDriverNestedInput
   passwordResets?: Prisma.PasswordResetUpdateManyWithoutDriverNestedInput
 }
 
@@ -784,6 +812,95 @@ export type DriverUncheckedUpdateWithoutExpensesInput = {
   workingDaysPerWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   drivingSessions?: Prisma.DrivingSessionUncheckedUpdateManyWithoutDriverNestedInput
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutDriverNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutDriverNestedInput
+}
+
+export type DriverCreateWithoutVehiclesInput = {
+  id?: string
+  email: string
+  name: string
+  surname: string
+  password: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  preferredWeekdayStart?: number
+  targetPerKilometer?: number | null
+  targetKilometersPerDay?: number | null
+  workingDaysPerWeek?: number | null
+  tokenVersion?: number
+  drivingSessions?: Prisma.DrivingSessionCreateNestedManyWithoutDriverInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutDriverInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutDriverInput
+}
+
+export type DriverUncheckedCreateWithoutVehiclesInput = {
+  id?: string
+  email: string
+  name: string
+  surname: string
+  password: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  preferredWeekdayStart?: number
+  targetPerKilometer?: number | null
+  targetKilometersPerDay?: number | null
+  workingDaysPerWeek?: number | null
+  tokenVersion?: number
+  drivingSessions?: Prisma.DrivingSessionUncheckedCreateNestedManyWithoutDriverInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutDriverInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutDriverInput
+}
+
+export type DriverCreateOrConnectWithoutVehiclesInput = {
+  where: Prisma.DriverWhereUniqueInput
+  create: Prisma.XOR<Prisma.DriverCreateWithoutVehiclesInput, Prisma.DriverUncheckedCreateWithoutVehiclesInput>
+}
+
+export type DriverUpsertWithoutVehiclesInput = {
+  update: Prisma.XOR<Prisma.DriverUpdateWithoutVehiclesInput, Prisma.DriverUncheckedUpdateWithoutVehiclesInput>
+  create: Prisma.XOR<Prisma.DriverCreateWithoutVehiclesInput, Prisma.DriverUncheckedCreateWithoutVehiclesInput>
+  where?: Prisma.DriverWhereInput
+}
+
+export type DriverUpdateToOneWithWhereWithoutVehiclesInput = {
+  where?: Prisma.DriverWhereInput
+  data: Prisma.XOR<Prisma.DriverUpdateWithoutVehiclesInput, Prisma.DriverUncheckedUpdateWithoutVehiclesInput>
+}
+
+export type DriverUpdateWithoutVehiclesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  surname?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preferredWeekdayStart?: Prisma.IntFieldUpdateOperationsInput | number
+  targetPerKilometer?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  targetKilometersPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  workingDaysPerWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  drivingSessions?: Prisma.DrivingSessionUpdateManyWithoutDriverNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutDriverNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutDriverNestedInput
+}
+
+export type DriverUncheckedUpdateWithoutVehiclesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  surname?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preferredWeekdayStart?: Prisma.IntFieldUpdateOperationsInput | number
+  targetPerKilometer?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  targetKilometersPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  workingDaysPerWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  drivingSessions?: Prisma.DrivingSessionUncheckedUpdateManyWithoutDriverNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutDriverNestedInput
   passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutDriverNestedInput
 }
 
@@ -802,6 +919,7 @@ export type DriverCreateWithoutPasswordResetsInput = {
   tokenVersion?: number
   drivingSessions?: Prisma.DrivingSessionCreateNestedManyWithoutDriverInput
   expenses?: Prisma.ExpenseCreateNestedManyWithoutDriverInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutDriverInput
 }
 
 export type DriverUncheckedCreateWithoutPasswordResetsInput = {
@@ -819,6 +937,7 @@ export type DriverUncheckedCreateWithoutPasswordResetsInput = {
   tokenVersion?: number
   drivingSessions?: Prisma.DrivingSessionUncheckedCreateNestedManyWithoutDriverInput
   expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutDriverInput
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutDriverInput
 }
 
 export type DriverCreateOrConnectWithoutPasswordResetsInput = {
@@ -852,6 +971,7 @@ export type DriverUpdateWithoutPasswordResetsInput = {
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   drivingSessions?: Prisma.DrivingSessionUpdateManyWithoutDriverNestedInput
   expenses?: Prisma.ExpenseUpdateManyWithoutDriverNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutDriverNestedInput
 }
 
 export type DriverUncheckedUpdateWithoutPasswordResetsInput = {
@@ -869,6 +989,7 @@ export type DriverUncheckedUpdateWithoutPasswordResetsInput = {
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   drivingSessions?: Prisma.DrivingSessionUncheckedUpdateManyWithoutDriverNestedInput
   expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutDriverNestedInput
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutDriverNestedInput
 }
 
 
@@ -879,12 +1000,14 @@ export type DriverUncheckedUpdateWithoutPasswordResetsInput = {
 export type DriverCountOutputType = {
   drivingSessions: number
   expenses: number
+  vehicles: number
   passwordResets: number
 }
 
 export type DriverCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   drivingSessions?: boolean | DriverCountOutputTypeCountDrivingSessionsArgs
   expenses?: boolean | DriverCountOutputTypeCountExpensesArgs
+  vehicles?: boolean | DriverCountOutputTypeCountVehiclesArgs
   passwordResets?: boolean | DriverCountOutputTypeCountPasswordResetsArgs
 }
 
@@ -915,6 +1038,13 @@ export type DriverCountOutputTypeCountExpensesArgs<ExtArgs extends runtime.Types
 /**
  * DriverCountOutputType without action
  */
+export type DriverCountOutputTypeCountVehiclesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.VehicleWhereInput
+}
+
+/**
+ * DriverCountOutputType without action
+ */
 export type DriverCountOutputTypeCountPasswordResetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PasswordResetWhereInput
 }
@@ -935,6 +1065,7 @@ export type DriverSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   tokenVersion?: boolean
   drivingSessions?: boolean | Prisma.Driver$drivingSessionsArgs<ExtArgs>
   expenses?: boolean | Prisma.Driver$expensesArgs<ExtArgs>
+  vehicles?: boolean | Prisma.Driver$vehiclesArgs<ExtArgs>
   passwordResets?: boolean | Prisma.Driver$passwordResetsArgs<ExtArgs>
   _count?: boolean | Prisma.DriverCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["driver"]>
@@ -988,6 +1119,7 @@ export type DriverOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
 export type DriverInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   drivingSessions?: boolean | Prisma.Driver$drivingSessionsArgs<ExtArgs>
   expenses?: boolean | Prisma.Driver$expensesArgs<ExtArgs>
+  vehicles?: boolean | Prisma.Driver$vehiclesArgs<ExtArgs>
   passwordResets?: boolean | Prisma.Driver$passwordResetsArgs<ExtArgs>
   _count?: boolean | Prisma.DriverCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -999,6 +1131,7 @@ export type $DriverPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   objects: {
     drivingSessions: Prisma.$DrivingSessionPayload<ExtArgs>[]
     expenses: Prisma.$ExpensePayload<ExtArgs>[]
+    vehicles: Prisma.$VehiclePayload<ExtArgs>[]
     passwordResets: Prisma.$PasswordResetPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1410,6 +1543,7 @@ export interface Prisma__DriverClient<T, Null = never, ExtArgs extends runtime.T
   readonly [Symbol.toStringTag]: "PrismaPromise"
   drivingSessions<T extends Prisma.Driver$drivingSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Driver$drivingSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DrivingSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   expenses<T extends Prisma.Driver$expensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Driver$expensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  vehicles<T extends Prisma.Driver$vehiclesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Driver$vehiclesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   passwordResets<T extends Prisma.Driver$passwordResetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Driver$passwordResetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1890,6 +2024,30 @@ export type Driver$expensesArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.ExpenseScalarFieldEnum | Prisma.ExpenseScalarFieldEnum[]
+}
+
+/**
+ * Driver.vehicles
+ */
+export type Driver$vehiclesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Vehicle
+   */
+  select?: Prisma.VehicleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Vehicle
+   */
+  omit?: Prisma.VehicleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VehicleInclude<ExtArgs> | null
+  where?: Prisma.VehicleWhereInput
+  orderBy?: Prisma.VehicleOrderByWithRelationInput | Prisma.VehicleOrderByWithRelationInput[]
+  cursor?: Prisma.VehicleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.VehicleScalarFieldEnum | Prisma.VehicleScalarFieldEnum[]
 }
 
 /**

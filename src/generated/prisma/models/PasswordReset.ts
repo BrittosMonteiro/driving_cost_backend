@@ -447,10 +447,6 @@ export type PasswordResetUncheckedUpdateManyWithoutDriverNestedInput = {
   deleteMany?: Prisma.PasswordResetScalarWhereInput | Prisma.PasswordResetScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type PasswordResetCreateWithoutDriverInput = {
   id?: string
   codeHash: string
