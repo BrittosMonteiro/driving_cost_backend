@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ExpensesDto, ListQueryDto } from './expenses.dto';
 import { PrismaService } from '../prisma/prisma.service';
-import { getPeriodStart } from '../utils/period';
+import { splitCents } from '../utils/currency';
+import { addMonths, getPeriodStart } from '../utils/period';
 
 @Injectable()
 export class ExpensesService {
@@ -11,17 +12,15 @@ export class ExpensesService {
     const { installments = 1, ...data } = dto;
     const date = new Date(data.createdAt);
 
-    const installmentsList = Array.from({ length: installments }, (_, i) => ({
+    const amounts = splitCents(data.amount, installments);
+
+    const installmentsList = amounts.map((amount, i) => ({
       ...data,
       driverId,
-      amount: data.amount / installments,
+      amount,
       installments,
       currentInstallment: i + 1,
-      createdAt: new Date(
-        date.getFullYear(),
-        date.getMonth() + i,
-        date.getDate(),
-      ),
+      createdAt: addMonths(date, i),
     }));
 
     const expense = await this.prisma.expense.createManyAndReturn({

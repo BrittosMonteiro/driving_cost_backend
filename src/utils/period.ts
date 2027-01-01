@@ -99,32 +99,42 @@ export function groupSummary(
     case SessionPeriod.WEEK:
       return groupSummaryByWeek(expenses, earnings, weekStart);
     case SessionPeriod.MONTH:
-      return groupSummaryByMonth(expenses, earnings);
+      return groupSummaryByMonth(expenses, earnings, selectedDate);
     case SessionPeriod.YEAR:
-      return groupSummaryByYear(expenses, earnings);
+      return groupSummaryByYear(expenses, earnings, selectedDate);
     default:
       return groupSummaryByAllTime(expenses, earnings);
   }
 }
 
+/** Soma meses sem transbordar: 31/jan + 1 mês -> 28/fev (ou 29). */
+export function addMonths(date: Date, months: number): Date {
+  const year = date.getFullYear();
+  const month = date.getMonth() + months;
+  const lastDay = new Date(year, month + 1, 0).getDate();
+
+  return new Date(year, month, Math.min(date.getDate(), lastDay));
+}
+
 function groupSummaryByYear(
   expenses: ExpenseTypeResponse[],
   earnings: DrivingSessionTypeResponse[],
+  selectedDate: string,
 ) {
   const result: Result[] = [];
 
-  const currentYear = new Date().getFullYear();
+  const year = Number(selectedDate.split('-')[0]);
 
   const totalEarnings = earnings
-    .filter((e) => new Date(e.startedAt).getFullYear() === currentYear)
+    .filter((e) => new Date(e.startedAt).getFullYear() === year)
     .reduce((acc, item) => acc + Number((item.total / 100).toFixed(2)), 0);
   const totalExpenses = expenses
-    .filter((e) => new Date(e.createdAt).getFullYear() === currentYear)
+    .filter((e) => new Date(e.createdAt).getFullYear() === year)
     .reduce((acc, item) => acc + Number((item.amount / 100).toFixed(2)), 0);
   const totalProfit = Number((totalEarnings - totalExpenses).toFixed(2));
 
   result.push({
-    label: `${currentYear}`,
+    label: `${year}`,
     earnings: totalEarnings,
     expense: totalExpenses,
     profit: totalProfit,
@@ -136,10 +146,10 @@ function groupSummaryByYear(
 function groupSummaryByMonth(
   expenses: ExpenseTypeResponse[],
   earnings: DrivingSessionTypeResponse[],
+  selectedDate: string,
 ) {
-  const now = new Date();
-  const last_date = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  const last_day = last_date.getDate();
+  const [year, month] = selectedDate.split('-').map(Number);
+  const last_day = new Date(year, month, 0).getDate();
 
   const result: Result[] = Array.from({ length: last_day }, (_, index) => ({
     label: (index + 1).toString(),
