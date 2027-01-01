@@ -2,7 +2,6 @@ import {
   IsEnum,
   IsInt,
   IsISO8601,
-  IsNumber,
   IsOptional,
   IsString,
   Matches,
@@ -20,7 +19,9 @@ export class ExpensesDto {
   @IsString()
   category!: string;
 
-  @IsNumber()
+  /** Em centavos. */
+  @IsInt()
+  @Min(1)
   amount!: number;
 
   @IsString()
@@ -31,7 +32,8 @@ export class ExpensesDto {
   @Matches(WITH_TIMEZONE, { message: TIMEZONE_MESSAGE })
   createdAt!: string;
 
-  @IsNumber()
+  @IsInt()
+  @Min(1)
   installments!: number;
 }
 
