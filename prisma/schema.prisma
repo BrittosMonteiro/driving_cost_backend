@@ -23,6 +23,7 @@ model Driver {
 
   drivingSessions DrivingSession[]
   expenses Expense[]
+  vehicles Vehicle[]
 
   passwordResets PasswordReset[]
   tokenVersion   Int @default(0)
@@ -52,6 +53,24 @@ model Expense {
   updatedAt           DateTime @updatedAt
   installments        Int? @default(1)
   currentInstallment  Int? @default(1)
+
+  driverId String
+  driver   Driver @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@index([driverId])
+}
+
+model Vehicle {
+  id                 String    @id @default(uuid())
+  brand              String
+  model              String
+  powertrain         String
+  nickname           String?
+  year               Int?
+  averageConsumption Float? // km por litro, m³ (GNV) ou kWh (elétrico)
+  primaryAt          DateTime? // o principal é o marcado por último
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   driverId String
   driver   Driver @relation(fields: [driverId], references: [id], onDelete: Cascade)

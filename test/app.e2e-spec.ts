@@ -458,4 +458,117 @@ describe('API (e2e)', () => {
       },
     );
   });
+
+  describe('veículos', () => {
+    const car = { brand: 'Fiat', model: 'Argo', powertrain: 'FLEX' };
+    type Vehicle = { id: string; model: string; isPrimary: boolean };
+
+    const patch = (path: string, cookie: string, body: object = {}) =>
+      request(app.getHttpServer())
+        .patch(`/vehicles/${path}`)
+        .set('Cookie', cookie)
+        .send(body);
+    const remove = (id: string, cookie: string) =>
+      request(app.getHttpServer())
+        .delete(`/vehicles/${id}`)
+        .set('Cookie', cookie);
+    const create = async (cookie: string, body: object = car) => {
+      const response = await post('/vehicles', body)
+        .set('Cookie', cookie)
+        .expect(201);
+      return (response.body as { data: Vehicle }).data;
+    };
+    const list = async (cookie: string) => {
+      const response = await get('/vehicles', cookie).expect(200);
+      return (response.body as { data: Vehicle[] }).data;
+    };
+    const summaryOf = async (cookie: string) =>
+      (await list(cookie)).map(({ model, isPrimary }) => [model, isPrimary]);
+
+    it('cadastra só com os obrigatórios, edita e apaga opcionais', async () => {
+      const { cookie } = await createAccount();
+      const { id } = await create(cookie, { ...car, brand: '  Fiat ' });
+      expect(await list(cookie)).toEqual([
+        expect.objectContaining({
+          ...car,
+          nickname: null,
+          year: null,
+          averageConsumption: null,
+          isPrimary: true,
+        }),
+      ]);
+
+      const full = {
+        brand: 'BYD',
+        model: 'Dolphin',
+        powertrain: 'ELECTRIC',
+        nickname: 'azul',
+        year: 2024,
+        averageConsumption: 7.4,
+      };
+      const updated = await patch(id, cookie, full).expect(200);
+      expect(updated.body).toMatchObject({ data: full });
+      expect(updated.body).not.toHaveProperty('data.driverId');
+
+      const cleared = await patch(id, cookie, { ...car, year: null });
+      expect(cleared.body).toMatchObject({
+        data: { ...car, year: null, nickname: 'azul' },
+      });
+    });
+
+    it('mantém sempre um só principal', async () => {
+      const { cookie } = await createAccount();
+      await create(cookie);
+      const second = await create(cookie, { ...car, model: 'Mobi' });
+      const third = await create(cookie, { ...car, model: 'Toro' });
+      expect(await summaryOf(cookie)).toEqual([
+        ['Argo', true],
+        ['Mobi', false],
+        ['Toro', false],
+      ]);
+
+      await patch(`${second.id}/primary`, cookie).expect(200);
+      await patch(`${third.id}/primary`, cookie).expect(200);
+      expect(await summaryOf(cookie)).toEqual([
+        ['Toro', true],
+        ['Mobi', false],
+        ['Argo', false],
+      ]);
+
+      await remove(third.id, cookie).expect(200);
+      expect(await summaryOf(cookie)).toEqual([
+        ['Mobi', true],
+        ['Argo', false],
+      ]);
+    });
+
+    it.each([
+      { brand: '   ' },
+      { model: undefined },
+      { powertrain: undefined },
+      { powertrain: 'VAPOR' },
+      { year: 1800 },
+      { averageConsumption: 0 },
+      { averageConsumption: 12.55 },
+    ])('recusa dados inválidos (%j)', async (invalid) => {
+      const { cookie } = await createAccount();
+      await post('/vehicles', { ...car, ...invalid })
+        .set('Cookie', cookie)
+        .expect(400);
+    });
+
+    it('isola as contas e exige login', async () => {
+      const owner = await createAccount();
+      const other = await createAccount();
+      const { id } = await create(owner.cookie);
+
+      expect(await list(other.cookie)).toEqual([]);
+      await patch(id, other.cookie, car).expect(404);
+      await patch(`${id}/primary`, other.cookie).expect(404);
+      await remove(id, other.cookie).expect(404);
+      await get('/vehicles', '').expect(401);
+      await post('/vehicles', car).expect(401);
+      expect(await list(owner.cookie)).toHaveLength(1);
+    });
+  });
 });

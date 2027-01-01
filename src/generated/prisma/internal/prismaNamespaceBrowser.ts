@@ -54,6 +54,7 @@ export const ModelName = {
   Driver: 'Driver',
   DrivingSession: 'DrivingSession',
   Expense: 'Expense',
+  Vehicle: 'Vehicle',
   PasswordReset: 'PasswordReset'
 } as const
 
@@ -118,6 +119,23 @@ export const ExpenseScalarFieldEnum = {
 } as const
 
 export type ExpenseScalarFieldEnum = (typeof ExpenseScalarFieldEnum)[keyof typeof ExpenseScalarFieldEnum]
+
+
+export const VehicleScalarFieldEnum = {
+  id: 'id',
+  brand: 'brand',
+  model: 'model',
+  powertrain: 'powertrain',
+  nickname: 'nickname',
+  year: 'year',
+  averageConsumption: 'averageConsumption',
+  primaryAt: 'primaryAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  driverId: 'driverId'
+} as const
+
+export type VehicleScalarFieldEnum = (typeof VehicleScalarFieldEnum)[keyof typeof VehicleScalarFieldEnum]
 
 
 export const PasswordResetScalarFieldEnum = {

@@ -33,6 +33,11 @@ export type DrivingSession = Prisma.DrivingSessionModel
  */
 export type Expense = Prisma.ExpenseModel
 /**
+ * Model Vehicle
+ * 
+ */
+export type Vehicle = Prisma.VehicleModel
+/**
  * Model PasswordReset
  * 
  */

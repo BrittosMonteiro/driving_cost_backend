@@ -10,6 +10,7 @@ import { DrivingSessionsModule } from './driving-sessions/driving-sessions.modul
 import { ExpensesModule } from './expenses/expenses.module';
 import { SummaryModule } from './summary/summary.module';
 import { RecoverPasswordModule } from './recover-password/recover-password.module';
+import { VehiclesModule } from './vehicles/vehicles.module';
 import { EmailModule } from './email/email.module';
 import { PrismaExceptionFilter } from './common/prisma-exception.filter';
 
@@ -22,6 +23,7 @@ import { PrismaExceptionFilter } from './common/prisma-exception.filter';
     DrivingSessionsModule,
     ExpensesModule,
     SummaryModule,
+    VehiclesModule,
     RecoverPasswordModule,
     EmailModule,
   ],
