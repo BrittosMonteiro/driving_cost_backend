@@ -11,6 +11,7 @@ import { ExpensesModule } from './expenses/expenses.module';
 import { SummaryModule } from './summary/summary.module';
 import { RecoverPasswordModule } from './recover-password/recover-password.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
+import { VehicleCatalogModule } from './vehicle-catalog/vehicle-catalog.module';
 import { EmailModule } from './email/email.module';
 import { PrismaExceptionFilter } from './common/prisma-exception.filter';
 
@@ -24,6 +25,7 @@ import { PrismaExceptionFilter } from './common/prisma-exception.filter';
     ExpensesModule,
     SummaryModule,
     VehiclesModule,
+    VehicleCatalogModule,
     RecoverPasswordModule,
     EmailModule,
   ],
