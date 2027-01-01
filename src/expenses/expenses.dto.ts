@@ -18,7 +18,8 @@ const WITH_TIMEZONE = /(Z|[+-]\d{2}:\d{2})$/;
 const TIMEZONE_MESSAGE =
   'A data deve estar em ISO-8601 com fuso horário (ex.: 2026-10-31T22:30:00.000Z)';
 
-export class ExpensesDto {
+/** Na edição, vale só para a parcela escolhida; o parcelamento não muda. */
+export class UpdateExpenseDto {
   @IsString()
   category!: string;
 
@@ -35,7 +36,9 @@ export class ExpensesDto {
   @IsISO8601()
   @Matches(WITH_TIMEZONE, { message: TIMEZONE_MESSAGE })
   createdAt!: string;
+}
 
+export class ExpensesDto extends UpdateExpenseDto {
   @IsInt()
   @Min(1)
   @Max(MAX_INSTALLMENTS)
