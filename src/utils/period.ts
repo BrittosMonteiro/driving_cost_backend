@@ -92,13 +92,15 @@ export function groupSummary(
   }
 }
 
-/** Soma meses sem transbordar: 31/jan + 1 mês -> 28/fev (ou 29). */
+/** Soma meses sem transbordar, mantendo a hora: 31/jan + 1 mês -> 28/fev (ou 29). */
 export function addMonths(date: Date, months: number): Date {
   const year = date.getFullYear();
   const month = date.getMonth() + months;
   const lastDay = new Date(year, month + 1, 0).getDate();
 
-  return new Date(year, month, Math.min(date.getDate(), lastDay));
+  const result = new Date(date);
+  result.setFullYear(year, month, Math.min(date.getDate(), lastDay));
+  return result;
 }
 
 function groupSummaryByYear(

@@ -4,11 +4,12 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ExpensesDto, ListQueryDto } from './expenses.dto';
+import { ExpensesDto, ListQueryDto, UpdateExpenseDto } from './expenses.dto';
 import { ExpensesService } from './expenses.service';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -44,6 +45,20 @@ export class ExpensesController {
     @Param('id') expenseId: string,
   ) {
     return await this.expensesService.getExpenseByIdService(user.id, expenseId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id')
+  async updateExpense(
+    @CurrentUser() user: { id: string },
+    @Param('id') expenseId: string,
+    @Body() dto: UpdateExpenseDto,
+  ) {
+    return await this.expensesService.updateExpenseService(
+      user.id,
+      expenseId,
+      dto,
+    );
   }
 
   @UseGuards(JwtAuthGuard)

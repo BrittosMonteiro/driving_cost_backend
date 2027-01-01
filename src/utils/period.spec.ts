@@ -60,4 +60,11 @@ describe('parcelas', () => {
     expect(addMonths(start, 2)).toEqual(new Date(2023, 2, 31));
     expect(addMonths(start, 12)).toEqual(new Date(2024, 0, 31));
   });
+
+  it('mantém a hora em todas as parcelas', () => {
+    const start = new Date(2023, 0, 31, 17, 45, 30);
+
+    expect(addMonths(start, 0)).toEqual(start);
+    expect(addMonths(start, 1)).toEqual(new Date(2023, 1, 28, 17, 45, 30));
+  });
 });

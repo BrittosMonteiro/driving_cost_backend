@@ -234,10 +234,15 @@ describe('API (e2e)', () => {
         .set('Cookie', cookie)
         .expect(201);
       const { data } = created.body as {
-        data: { amount: number; description: string }[];
+        data: { amount: number; description: string; createdAt: string }[];
       };
       expect(data.map((item) => item.amount)).toEqual([3334, 3333, 3333]);
       expect(data[0].description).toBe('');
+      expect(data.map((item) => item.createdAt)).toEqual([
+        '2026-01-31T15:00:00.000Z',
+        '2026-02-28T15:00:00.000Z',
+        '2026-03-31T15:00:00.000Z',
+      ]);
 
       await post('/driving-sessions', ride).set('Cookie', cookie).expect(201);
       const summary = await get(
@@ -246,6 +251,86 @@ describe('API (e2e)', () => {
       ).expect(200);
       expect(summary.body).toMatchObject({
         data: { totalEarnings: 50, totalExpenses: 33.34, totalKilometers: 50 },
+      });
+    });
+
+    describe('edição de despesa', () => {
+      const changes = {
+        category: 'MAINTENANCE',
+        amount: 5000,
+        description: 'troca de óleo',
+        createdAt: '2026-02-10T17:30:00.000Z',
+      };
+      const patch = (id: string, cookie: string, body: object) =>
+        request(app.getHttpServer())
+          .patch(`/expenses/${id}`)
+          .set('Cookie', cookie)
+          .send(body);
+
+      async function createExpense() {
+        const { cookie } = await createAccount();
+        const created = await post('/expenses', expense)
+          .set('Cookie', cookie)
+          .expect(201);
+        const { data } = created.body as { data: { id: string }[] };
+        return { cookie, ids: data.map(({ id }) => id) };
+      }
+      const amountsOf = async (ids: string[]) => {
+        const rows = await prisma.expense.findMany({
+          where: { id: { in: ids } },
+          orderBy: { currentInstallment: 'asc' },
+        });
+        return rows.map(({ amount }) => amount);
+      };
+
+      it('altera só a parcela escolhida e reflete no resumo', async () => {
+        const { cookie, ids } = await createExpense();
+        const updated = await patch(ids[1], cookie, {
+          ...changes,
+          installments: 9,
+          currentInstallment: 9,
+          driverId: randomUUID(),
+        }).expect(200);
+
+        expect(updated.body).toMatchObject({
+          data: { ...changes, installments: 3, currentInstallment: 2 },
+        });
+        expect(await amountsOf(ids)).toEqual([3334, 5000, 3333]);
+
+        const summary = await get(
+          '/summary?period=month&date=2026-2-5',
+          cookie,
+        ).expect(200);
+        expect(summary.body).toMatchObject({ data: { totalExpenses: 50 } });
+      });
+
+      it('mantém a descrição ausente e apaga a vazia', async () => {
+        const { cookie, ids } = await createExpense();
+        const { description, ...rest } = changes;
+        await patch(ids[0], cookie, changes).expect(200);
+
+        const kept = await patch(ids[0], cookie, rest).expect(200);
+        expect(kept.body).toMatchObject({ data: { description } });
+        const cleared = await patch(ids[0], cookie, {
+          ...rest,
+          description: '',
+        }).expect(200);
+        expect(cleared.body).toMatchObject({ data: { description: '' } });
+      });
+
+      it('recusa dados inválidos, outra conta e falta de login', async () => {
+        const { cookie, ids } = await createExpense();
+        const other = await createAccount();
+
+        await patch(ids[0], cookie, { ...changes, amount: 0 }).expect(400);
+        await patch(ids[0], cookie, {
+          ...changes,
+          createdAt: '2026-02-10T17:30',
+        }).expect(400);
+        await patch(ids[0], other.cookie, changes).expect(404);
+        await patch(randomUUID(), cookie, changes).expect(404);
+        await patch(ids[0], '', changes).expect(401);
+        expect(await amountsOf(ids)).toEqual([3334, 3333, 3333]);
       });
     });
 

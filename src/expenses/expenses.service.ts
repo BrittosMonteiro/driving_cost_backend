@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { ExpensesDto, ListQueryDto } from './expenses.dto';
+import { ExpensesDto, ListQueryDto, UpdateExpenseDto } from './expenses.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { splitCents } from '../utils/currency';
 import { addMonths, getPeriodStart } from '../utils/period';
@@ -79,6 +79,27 @@ export class ExpensesService {
     if (!expense) throw new NotFoundException('Despesa não encontrada');
 
     return { data: expense };
+  }
+
+  async updateExpenseService(
+    userId: string,
+    expenseId: string,
+    dto: UpdateExpenseDto,
+  ) {
+    const { category, amount, description, createdAt } = dto;
+
+    const expense = await this.prisma.expense.update({
+      where: { id: expenseId, AND: { driverId: userId } },
+      data: {
+        category,
+        amount,
+        description: description ?? undefined, // ausente: mantém a atual
+        createdAt: new Date(createdAt),
+      },
+      omit: { driverId: true },
+    });
+
+    return { data: expense, message: 'Expense updated successfully' };
   }
 
   async deleteExpenseService(userId: string, expenseId: string) {
