@@ -8,8 +8,11 @@ import {
   Max,
   Min,
 } from 'class-validator';
+import { IsCalendarDate, MAX_INT } from '../common/validators';
 import { SessionPeriod } from '../driving-sessions/driving-sessions.dto';
 import { Type } from 'class-transformer';
+
+const MAX_INSTALLMENTS = 24; // o mesmo limite do formulário
 
 const WITH_TIMEZONE = /(Z|[+-]\d{2}:\d{2})$/;
 const TIMEZONE_MESSAGE =
@@ -22,11 +25,12 @@ export class ExpensesDto {
   /** Em centavos. */
   @IsInt()
   @Min(1)
+  @Max(MAX_INT)
   amount!: number;
 
   @IsString()
   @IsOptional()
-  description!: string;
+  description?: string;
 
   @IsISO8601()
   @Matches(WITH_TIMEZONE, { message: TIMEZONE_MESSAGE })
@@ -34,6 +38,7 @@ export class ExpensesDto {
 
   @IsInt()
   @Min(1)
+  @Max(MAX_INSTALLMENTS)
   installments!: number;
 }
 
@@ -55,6 +60,6 @@ export class ListQueryDto {
   @Max(100)
   limit: number = 10;
 
-  @IsString()
+  @IsCalendarDate()
   selectedDate!: string;
 }

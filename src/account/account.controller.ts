@@ -2,8 +2,6 @@ import {
   Body,
   Controller,
   Get,
-  Param,
-  ParseUUIDPipe,
   Patch,
   Post,
   Res,
@@ -16,11 +14,13 @@ import { setAuthCookie } from '../auth/auth.cookie';
 import type { Response } from 'express';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { AuthRateLimitGuard } from '../rate-limit/auth-rate-limit.guard';
 
 @Controller('account')
 export class AccountController {
   constructor(private readonly accountService: AccountService) {}
 
+  @UseGuards(AuthRateLimitGuard)
   @Post()
   async create(
     @Body() dto: CreateAccountDto,
@@ -51,7 +51,12 @@ export class AccountController {
   async changePassword(
     @CurrentUser() user: { id: string },
     @Body() dto: ChangePasswordDto,
+    @Res({ passthrough: true }) res: Response,
   ) {
-    return await this.accountService.changePassword(user.id, dto);
+    const { accessToken, user: updated } =
+      await this.accountService.changePassword(user.id, dto);
+    // Os outros dispositivos caem; este continua com um token novo.
+    setAuthCookie(res, accessToken);
+    return updated;
   }
 }

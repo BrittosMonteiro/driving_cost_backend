@@ -1,8 +1,7 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   DrivingSessionDto,
   ListSessionsQueryDto,
-  SessionPeriod,
 } from './driving-sessions.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { getPeriodStart } from '../utils/period';
@@ -14,10 +13,6 @@ export class DrivingSessionsService {
     const session = await this.prisma.drivingSession.create({
       data: { driverId: userId, ...dto },
     });
-
-    if (!session) {
-      throw new BadRequestException('Could not create session');
-    }
 
     return { data: session, message: 'Session created successfully' };
   }
@@ -66,6 +61,8 @@ export class DrivingSessionsService {
       omit: { driverId: true },
     });
 
+    if (!session) throw new NotFoundException('Sessão não encontrada');
+
     return { data: session };
   }
 
@@ -73,10 +70,6 @@ export class DrivingSessionsService {
     const session = await this.prisma.drivingSession.delete({
       where: { id: sessionId, AND: { driverId: userId } },
     });
-
-    if (!session) {
-      throw new BadRequestException('Could not delete session');
-    }
 
     return { data: session, message: 'Session deleted successfully' };
   }

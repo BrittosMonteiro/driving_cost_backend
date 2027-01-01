@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class CreateAccountDto {
   @IsString()
@@ -12,5 +12,6 @@ export class CreateAccountDto {
 
   @IsString()
   @MinLength(8)
+  @MaxLength(72) // limite do bcrypt
   password!: string;
 }

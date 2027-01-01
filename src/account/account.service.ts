@@ -14,7 +14,16 @@ const publicSelect = {
   email: true,
   name: true,
   surname: true,
+  tokenVersion: true,
 };
+
+const privateFields = {
+  id: true,
+  password: true,
+  tokenVersion: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
 
 @Injectable()
 export class AccountService {
@@ -83,7 +92,7 @@ export class AccountService {
     return this.prisma.driver.update({
       where: { id },
       data: dto,
-      omit: { id: true, password: true, createdAt: true, updatedAt: true },
+      omit: privateFields,
     });
   }
 
@@ -100,17 +109,29 @@ export class AccountService {
       : false;
 
     if (!user || !passwordMatches) {
-      throw new UnauthorizedException('Email ou senha inválidos!');
+      throw new UnauthorizedException('Senha atual incorreta');
     }
 
     const password = await bcrypt.hash(newPassword, 10);
 
-    const update = this.prisma.driver.update({
+    const updated = await this.prisma.driver.update({
       where: { id },
-      data: { password },
-      omit: { id: true, password: true, createdAt: true, updatedAt: true },
+      data: { password, tokenVersion: { increment: 1 } },
     });
 
-    return update;
+    const accessToken = await this.authService.signToken(updated);
+
+    return {
+      accessToken,
+      user: {
+        name: updated.name,
+        surname: updated.surname,
+        email: updated.email,
+        preferredWeekdayStart: updated.preferredWeekdayStart,
+        targetPerKilometer: updated.targetPerKilometer,
+        targetKilometersPerDay: updated.targetKilometersPerDay,
+        workingDaysPerWeek: updated.workingDaysPerWeek,
+      },
+    };
   }
 }

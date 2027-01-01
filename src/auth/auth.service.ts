@@ -3,6 +3,7 @@ import { JwtService } from '@nestjs/jwt';
 import { AuthenticateDto } from './dto/auth.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
+import { DUMMY_HASH } from './dummy-hash';
 
 @Injectable()
 export class AuthService {
@@ -11,8 +12,12 @@ export class AuthService {
     private readonly prisma: PrismaService,
   ) {}
 
-  signToken(user: { id: string; email: string }) {
-    return this.jwtService.signAsync({ sub: user.id, email: user.email });
+  signToken(user: { id: string; email: string; tokenVersion: number }) {
+    return this.jwtService.signAsync({
+      sub: user.id,
+      email: user.email,
+      ver: user.tokenVersion,
+    });
   }
 
   async authenticateUser({ email, password }: AuthenticateDto) {
@@ -20,9 +25,11 @@ export class AuthService {
       where: { email },
     });
 
-    const passwordMatches = user
-      ? await bcrypt.compare(password, user.password)
-      : false;
+    // Compara mesmo sem usuário, para o tempo de resposta não revelar se existe.
+    const passwordMatches = await bcrypt.compare(
+      password,
+      user?.password ?? DUMMY_HASH,
+    );
 
     if (!user || !passwordMatches) {
       throw new UnauthorizedException('Email ou senha inválidos!');
